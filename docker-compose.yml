@@ -1,0 +1,17 @@
+services:
+  memgraph:
+    image: memgraph/memgraph-platform:latest
+    container_name: runeterragraph-memgraph
+    ports:
+      - "7687:7687"   # Protocolo Bolt (conexão via Python/LangChain)
+      - "3000:3000"   # Memgraph Lab (interface web)
+      - "7444:7444"   # Logs do Memgraph
+    volumes:
+      - memgraph_data:/var/lib/memgraph
+      - memgraph_log:/var/log/memgraph
+    environment:
+      - MEMGRAPH="--log-level=WARNING"
+
+volumes:
+  memgraph_data:
+  memgraph_log:

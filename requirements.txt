@@ -1,0 +1,12 @@
+# Banco de Grafos (protocolo Bolt)
+neo4j>=5.20.0
+
+# Pipeline GraphRAG e Gemini
+langchain>=0.3.0
+langgraph>=0.2.0
+langchain-google-genai>=2.0.0
+
+# ETL, utilitários e interface
+requests>=2.32.0
+python-dotenv>=1.0.1
+streamlit>=1.38.0
