@@ -1,0 +1,9 @@
+campeao_id,oponente_id,motivo
+Yasuo,Syndra,"Parede de Vento (W) bloqueia os projéteis da Q e da ultimate (R) de Syndra."
+Yasuo,Lux,"Parede de Vento (W) bloqueia a Q (enraizamento) e a E de Lux, que são projéteis."
+Yasuo,TwistedFate,"Parede de Vento (W) bloqueia as cartas da Q e a carta escolhida da W de Twisted Fate."
+Malphite,Yasuo,"A passiva de escudo e a armadura alta de Malphite reduzem o dano físico de Yasuo, e a ultimate (R) de Malphite não é bloqueada pela Parede de Vento."
+Galio,Syndra,"A W de Galio concede escudo contra dano mágico, e Syndra causa apenas dano mágico."
+Galio,Ahri,"A W de Galio concede escudo contra dano mágico e sua provocação interrompe Ahri, que causa apenas dano mágico."
+Rammus,XinZhao,"A W de Rammus aumenta a armadura e devolve dano a autoataques, punindo um caçador de dano físico baseado em ataques básicos."
+Rammus,Vi,"A W de Rammus aumenta a armadura e devolve dano a autoataques, punindo o dano físico de Vi."

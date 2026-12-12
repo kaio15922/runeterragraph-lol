@@ -1,0 +1,57 @@
+campeao_id,tecla,aplica,exige,nota
+LeeSin,W,Escudo,,Protege a si ou a um aliado com escudo
+LeeSin,R,Knock-up,,Chuta o alvo e arremessa ao ar os inimigos atingidos por ele
+JarvanIV,Q,Knock-up,,Ao alcançar o Estandarte (E) arremessa ao ar os inimigos no caminho
+JarvanIV,W,Escudo,,Escudo próprio que escala com inimigos próximos
+Sejuani,Q,Knock-up,,Investida que arremessa inimigos ao ar
+Sejuani,E,Atordoamento,,Atordoa inimigos com acúmulos de Congelamento
+Sejuani,R,Atordoamento,,Atordoa o primeiro campeão atingido
+Nunu,W,Knock-up,,A bola de neve arremessa inimigos ao ar ao colidir
+Nunu,E,Enraizamento,,Enraíza inimigos marcados ao fim do efeito
+Nunu,R,Escudo,,Recebe escudo enquanto canaliza
+Vi,P,Escudo,,Escudo após acertar habilidades
+Vi,Q,Knock-up,,Investida que arremessa o alvo para trás (no ar)
+Vi,R,Knock-up,,Persegue e arremessa o campeão alvo ao ar
+Rammus,Q,Knock-up,,Ao colidir arremessa inimigos para trás (no ar)
+Rammus,E,Provocação,,Provoca o alvo
+Zac,E,Knock-up,,Salto que arremessa inimigos ao ar na aterrissagem
+Zac,R,Knock-up,,Quica arremessando inimigos ao ar
+XinZhao,Q,Knock-up,,O terceiro golpe arremessa o alvo ao ar
+Amumu,Q,Atordoamento,,Atordoa o primeiro inimigo atingido
+Warwick,E,Medo,,Amedronta inimigos próximos ao fim do efeito
+Warwick,R,Supressão,,Salta e suprime o primeiro campeão atingido
+Elise,E,Atordoamento,,Casulo atordoa o primeiro inimigo atingido (forma humana)
+Gragas,E,Knock-up,,Investida que arremessa inimigos para trás (no ar)
+Gragas,E,Atordoamento,,Atordoa brevemente os inimigos atingidos
+Gragas,R,Knock-up,,Explosão que arremessa inimigos para longe (no ar)
+Diana,W,Escudo,,Escudo com esferas orbitais
+Ekko,W,Atordoamento,,A esfera atordoa inimigos ao ser ativada
+Ekko,W,Escudo,,Ekko recebe escudo ao entrar na esfera
+Yasuo,P,Escudo,,Escudo ao acumular Fluxo
+Yasuo,Q,Knock-up,,O terceiro acúmulo lança um tornado que arremessa ao ar
+Yasuo,R,,Knock-up,Só pode ser usada em campeões no ar
+Yone,Q,Knock-up,,O terceiro acúmulo avança e arremessa inimigos ao ar
+Yone,W,Escudo,,Recebe escudo ao acertar inimigos
+Yone,R,Knock-up,,Avança e arremessa inimigos ao ar em sua direção
+Syndra,E,Atordoamento,,Atordoa inimigos atingidos pelas esferas empurradas
+Ahri,E,Encanto,,Encanta o primeiro inimigo atingido
+Lux,Q,Enraizamento,,Enraíza até dois inimigos
+Lux,W,Escudo,,Escudo em si e em aliados atingidos
+Orianna,E,Escudo,,Escudo no aliado que carrega a Bola
+Orianna,R,Knock-up,,Onda de choque que arremessa inimigos ao ar em direção à Bola
+Annie,P,Atordoamento,,A cada acúmulo completo a próxima habilidade atordoa
+Annie,E,Escudo,,Escudo em si ou em um aliado
+Veigar,E,Atordoamento,,Atordoa inimigos que tocam a borda da jaula
+TwistedFate,W,Atordoamento,,A carta dourada atordoa o alvo
+Galio,W,Escudo,,Escudo passivo contra dano mágico
+Galio,W,Provocação,,Provoca inimigos próximos ao liberar
+Galio,E,Knock-up,,Investida que arremessa ao ar o primeiro campeão atingido
+Galio,R,Knock-up,,Aterrissa arremessando inimigos ao ar
+Galio,R,Escudo,,Concede o escudo contra dano mágico aos aliados na área
+Viktor,Q,Escudo,,Recebe escudo ao acertar o alvo
+Viktor,W,Atordoamento,,Atordoa inimigos que permanecem no campo
+Taliyah,W,Knock-up,,Arremessa ao ar e desloca inimigos na área
+Lissandra,W,Enraizamento,,Enraíza inimigos próximos
+Lissandra,R,Atordoamento,,Atordoa o campeão inimigo alvo
+Malphite,P,Escudo,,Escudo enquanto não recebe dano
+Malphite,R,Knock-up,,Investida que arremessa inimigos ao ar
