@@ -51,7 +51,6 @@ O sistema traduz perguntas em linguagem natural para consultas **Cypher** soment
 runeterragraph-lol/
 ├── cypher/
 │   ├── 01_schema.cypher        # Constraints e índices do banco
-│   ├── 02_mock_data.cypher     # Grafo mínimo para testes isolados
 │   └── 03_inferencia.cypher    # Regras Cypher de inferência de sinergia
 ├── data/
 │   ├── raw/                    # Dados brutos extraídos da Riot Data Dragon
