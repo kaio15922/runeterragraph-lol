@@ -55,6 +55,8 @@ runeterragraph-lol/
 ├── data/
 │   ├── raw/                    # Dados brutos extraídos da Riot Data Dragon
 │   └── curated/                # Dados curados (rotas, mecânicas e matchups)
+├── docs/
+│   └── Relatorio_RuneterraGraph.pdf
 ├── src/
 │   ├── etl/                    # Extração, transformação, carga idempotente e validação
 │   └── graphrag/               # Conexão segura, grafo LangGraph e interface Streamlit
