@@ -20,11 +20,11 @@ class MemgraphCliente:
 
     def executar_leitura(self, cypher: str) -> list[dict]:
         if PADRAO_EVITAR.search(cypher):
-            raise ValueError("Essa operação foi bloqueada. Apenas consultas de leitura e escrita (MATCH/WHERE e RETURN) são permitidas")
+            raise ValueError("Essa operação foi bloqueada. Apenas consultas de leitura (MATCH/WHERE e RETURN) são permitidas.")
 
         with self.driver.session() as sessao:
             resultado = sessao.run(cypher)
-            return [record.data for record in resultado]
+            return [record.data() for record in resultado]
 
     def obter_valores_dominio(self) -> dict:
         queries = {

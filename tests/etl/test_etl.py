@@ -1,11 +1,3 @@
-"""Testes da ETL sem rede e sem Memgraph.
-
-Gera JSONs falsos no formato da Data Dragon para os campeões da curadoria,
-roda a transformação e confere o grafo resultante e a regra de inferência.
-
-    python -m pytest tests/etl -q
-"""
-
 import json
 import shutil
 
@@ -29,6 +21,9 @@ def _fake_ddragon(champ_id):
     return {"type": "champion", "version": "14.24.1", "data": {champ_id: {
         "id": champ_id, "key": "1", "name": nome, "title": f"o título de {nome}",
         "tags": TAGS.get(champ_id, ["Fighter"]), "partype": "Mana",
+        "info": {"attack": 5, "defense": 5, "magic": 5, "difficulty": 6},
+        "stats": {"hp": 600, "armor": 30, "spellblock": 32, "attackdamage": 60,
+                  "attackspeed": 0.65, "movespeed": 345, "attackrange": 125},
         "passive": {"name": f"{nome} P", "description": "Passiva &amp; texto"},
         "spells": [spell(t) for t in "QWER"],
     }}}
@@ -58,6 +53,7 @@ def test_campeao_segue_contrato(grafo):
     assert lee["nome"] == "Lee Sin" and lee["rotas"] == ["Selva"]
     assert lee["classes"] == ["Lutador", "Assassino"]
     assert lee["tipos_dano"] == ["Físico"]
+    assert lee["atributos"]["vida_base"] == 600 and lee["atributos"]["dificuldade"] == 6
 
 
 def test_habilidades_ids_e_exigencia(grafo):
@@ -77,17 +73,19 @@ def test_sinergias_inferidas(grafo):
     pares = sinergias_esperadas(grafo)
     fontes = {a for a, b in pares}
     assert all(b == "Yasuo" for a, b in pares)
-    # caçadores com knock-up formam sinergia com Yasuo
     assert {"Lee Sin", "Jarvan IV", "Sejuani", "Vi", "Zac", "Xin Zhao", "Gragas"} <= fontes
-    # campeões só de Meio não (disputariam a mesma rota)
     assert not fontes & {"Yone", "Orianna", "Galio", "Taliyah", "Malphite"}
-    # sem knock-up não há sinergia
     assert "Syndra" not in fontes and "Amumu" not in fontes
 
 
-def test_matchups_por_nome(grafo):
-    assert {"campeao": "Yasuo", "oponente": "Syndra"} in [
-        {k: v[k] for k in ("campeao", "oponente")} for v in [grafo["vantagens"][0]]]
+def test_matchups_e_sinergias_curadas_por_nome(grafo):
+    assert ("Yasuo", "Syndra") in {(v["campeao"], v["oponente"]) for v in grafo["vantagens"]}
+    assert ("Jarvan IV", "Orianna") in {(s["campeao"], s["aliado"]) for s in grafo["sinergias"]}
+
+
+def test_inferencia_respeita_curadoria(grafo):
+    grafo["sinergias"].append({"campeao": "Lee Sin", "aliado": "Yasuo", "motivo": "manual"})
+    assert ("Lee Sin", "Yasuo") not in sinergias_esperadas(grafo)
 
 
 def test_curadoria_invalida_falha(raw, tmp_path_factory):
@@ -127,7 +125,10 @@ def test_carga_usa_merge_e_parametros(grafo):
     carregar(grafo, reset=True, driver=d)
     queries = [q for q, _ in d.log]
     assert queries[0].startswith("MATCH (n) DETACH DELETE")
-    assert not any("CREATE (" in q for q in queries)  # só MERGE nos dados
+    assert not any("CREATE (" in q for q in queries)
     camp = next(p for q, p in d.log if "MERGE (c:Campeao" in q)
     assert len(camp["rows"]) == len(grafo["campeoes"])
     assert any("TEM_SINERGIA_COM" in q and "MERGE" in q for q in queries)
+    i_cur = next(i for i, q in enumerate(queries) if 'origem = "curadoria"' in q and "SINERGIA" in q)
+    i_inf = next(i for i, q in enumerate(queries) if 'origem = "inferencia"' in q and "DELETE" in q)
+    assert i_cur < i_inf

@@ -19,7 +19,7 @@ Converta a pergunta do usuário em UMA consulta Cypher válida de leitura (apena
 
 SCHEMA DO GRAFO:
 Nós e Propriedades:
-- (:Campeao {{id, nome, titulo, recurso, patch}})
+- (:Campeao {{id, nome, titulo, recurso, patch, vida_base, armadura_base, resistencia_magica_base, dano_ataque_base, velocidade_ataque_base, velocidade_movimento, alcance_ataque, dificuldade}})
 - (:Habilidade {{id, nome, tecla, descricao, exige_mecanica}})
 - (:Classe {{nome}}) -> valores existentes no banco: {dominio_atual.get("classes", [])}
 - (:Rota {{nome}}) -> valores existentes no banco: {dominio_atual.get("rotas", [])}

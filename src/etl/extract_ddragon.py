@@ -1,13 +1,3 @@
-"""Extração da Riot Data Dragon (API estática, patch fixado).
-
-Baixa o JSON completo de cada campeão listado em data/curated/campeoes.csv
-e salva em data/raw/<versao>_<lang>/<Id>.json. Arquivos já baixados são
-reaproveitados (use --force para baixar de novo).
-
-Uso:
-    python -m src.etl.extract_ddragon [--versao 14.24.1] [--lang pt_BR] [--force]
-"""
-
 import argparse
 import json
 import time
@@ -35,7 +25,6 @@ def _get_json(url: str):
 
 
 def resolver_versao(versao: str) -> str:
-    """Aceita 'latest' ou uma versão explícita e confere se ela existe."""
     versoes = _get_json(f"{config.DDRAGON_BASE}/api/versions.json")
     if versao == "latest":
         return versoes[0]
@@ -53,7 +42,6 @@ def extrair(versao: str = config.DDRAGON_VERSION, lang: str = config.DDRAGON_LAN
     destino.mkdir(parents=True, exist_ok=True)
     base = f"{config.DDRAGON_BASE}/cdn/{versao}/data/{lang}"
 
-    # Lista geral: valida que os ids da curadoria existem nesse patch
     resumo_path = destino / "champion.json"
     if force or not resumo_path.exists():
         resumo_path.write_text(

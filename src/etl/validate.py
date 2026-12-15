@@ -1,9 +1,3 @@
-"""Checagens pós-carga: contagens, contrato do schema e regra de inferência.
-
-Uso:
-    python -m src.etl.validate
-"""
-
 import sys
 
 from . import config
@@ -60,6 +54,11 @@ def validar(g: dict = None, driver=None) -> bool:
             sem_desc = _um(s, "MATCH (h:Habilidade) WHERE h.descricao IS NULL OR h.descricao = '' "
                               "RETURN count(h)")
             checar(sem_desc == 0, f"toda habilidade tem descrição ({sem_desc} sem)")
+
+            sem_atrib = _um(s, "MATCH (c:Campeao) WHERE c.vida_base IS NULL RETURN count(c)")
+            checar(sem_atrib == 0, f"todo campeão tem atributos base ({sem_atrib} sem)")
+            n_cur = _um(s, "MATCH ()-[s:TEM_SINERGIA_COM]->() WHERE s.origem = 'curadoria' RETURN count(s)")
+            checar(n_cur == len(g["sinergias"]), f"{len(g['sinergias'])} sinergias curadas ({n_cur})")
 
             print("Inferência:")
             banco = {(r["a"], r["b"]) for r in s.run(

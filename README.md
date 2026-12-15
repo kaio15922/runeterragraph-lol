@@ -28,7 +28,7 @@ O sistema traduz perguntas em linguagem natural para consultas **Cypher** soment
 ## 🕸️ Modelagem do Grafo
 
 ### Nós
-* `(:Campeao {id, nome, titulo, recurso, patch})`
+* `(:Campeao {id, nome, titulo, recurso, patch, vida_base, armadura_base, resistencia_magica_base, dano_ataque_base, velocidade_ataque_base, velocidade_movimento, alcance_ataque, dificuldade})`
 * `(:Habilidade {id, nome, tecla, descricao, exige_mecanica})`
 * `(:Classe {nome})`
 * `(:Rota {nome})`
@@ -41,7 +41,7 @@ O sistema traduz perguntas em linguagem natural para consultas **Cypher** soment
 * `(:Campeao)-[:CAUSA]->(:TipoDano)`
 * `(:Campeao)-[:TEM_HABILIDADE]->(:Habilidade)-[:APLICA]->(:Mecanica)`
 * `(:Campeao)-[:TEM_VANTAGEM_SOBRE {motivo, origem}]->(:Campeao)` *(curadoria de matchups)*
-* `(:Campeao)-[:TEM_SINERGIA_COM {motivo}]->(:Campeao)` *(gerada automaticamente via regras de inferência em Cypher, conectando habilidades que aplicam mecânicas como `Knock-up` a campeões aliados cujas habilidades exigem o alvo no ar)*
+* `(:Campeao)-[:TEM_SINERGIA_COM {motivo, origem}]->(:Campeao)` *(curada manualmente em `data/curated/sinergias.csv` ou gerada automaticamente via regras de inferência em Cypher, conectando habilidades que aplicam mecânicas como `Knock-up` a campeões aliados cujas habilidades exigem o alvo no ar)*
 
 ---
 
@@ -54,7 +54,7 @@ runeterragraph-lol/
 │   └── 03_inferencia.cypher    # Regras Cypher de inferência de sinergia
 ├── data/
 │   ├── raw/                    # Dados brutos extraídos da Riot Data Dragon
-│   └── curated/                # Dados curados (rotas, mecânicas e matchups)
+│   └── curated/                # Dados curados (rotas, mecânicas, matchups e sinergias)
 ├── docs/
 │   └── Relatorio_RuneterraGraph.pdf
 ├── src/
@@ -76,10 +76,10 @@ runeterragraph-lol/
 
 ### 2. Clonar e configurar o ambiente
 ```bash
-git clone [https://github.com/kaio15922/runeterragraph-lol.git](https://github.com/kaio15922/runeterragraph-lol.git)
+git clone https://github.com/kaio15922/runeterragraph-lol.git
 cd runeterragraph-lol
 
-python -m venv .venv
+python -m venv .venv   # no macOS/Linux use python3
 # Windows:
 .venv\Scripts\activate
 # Linux/macOS:

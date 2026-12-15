@@ -1,12 +1,3 @@
-"""Carga idempotente no Memgraph (MERGE em tudo, pode rodar quantas vezes quiser).
-
-Ordem: schema (01_schema.cypher) -> domínios -> campeões -> vínculos ->
-habilidades -> mecânicas aplicadas -> matchups -> inferência (03_inferencia.cypher).
-
-Os vínculos de cada campeão carregado são sincronizados: se você tirar uma
-rota ou mecânica do CSV e rodar de novo, a aresta antiga some.
-"""
-
 import re
 from pathlib import Path
 
@@ -22,7 +13,6 @@ def conectar():
 
 
 def ler_statements(caminho: Path):
-    """Divide um .cypher em comandos (ignora comentários //)."""
     linhas = [l for l in caminho.read_text(encoding="utf-8").splitlines()
               if not l.strip().startswith("//")]
     texto = "\n".join(linhas)
@@ -33,14 +23,12 @@ def _run(session, query, **params):
     return session.run(query, **params).consume()
 
 
-# ------------------------------------------------------------------ etapas
-
 def aplicar_schema(session):
     for stmt in ler_statements(config.DIR_CYPHER / "01_schema.cypher"):
         try:
             _run(session, stmt)
         except Neo4jError as erro:
-            if "exist" in str(erro).lower():  # constraint/índice já criado
+            if "exist" in str(erro).lower():
                 continue
             raise
 
@@ -61,9 +49,9 @@ def carregar_campeoes(session, g):
         UNWIND $rows AS row
         MERGE (c:Campeao {nome: row.nome})
         SET c.id = row.id, c.titulo = row.titulo, c.recurso = row.recurso, c.patch = row.patch
+        SET c += row.atributos
     """, rows=rows)
 
-    # sincroniza vínculos: remove os antigos e recria a partir dos dados atuais
     _run(session, """
         UNWIND $rows AS row
         MATCH (c:Campeao {nome: row.nome})-[r:JOGA_EM|EXERCE|CAUSA]->()
@@ -103,7 +91,6 @@ def carregar_habilidades(session, g):
         MERGE (c)-[:TEM_HABILIDADE]->(h)
     """, rows=rows)
 
-    # sincroniza APLICA das habilidades carregadas
     _run(session, """
         UNWIND $ids AS hid
         MATCH (:Habilidade {id: hid})-[a:APLICA]->()
@@ -130,6 +117,20 @@ def carregar_vantagens(session, g):
     """, rows=g["vantagens"])
 
 
+def carregar_sinergias_curadas(session, g):
+    _run(session, """
+        MATCH ()-[s:TEM_SINERGIA_COM]->()
+        WHERE s.origem = "curadoria"
+        DELETE s
+    """)
+    _run(session, """
+        UNWIND $rows AS row
+        MATCH (a:Campeao {nome: row.campeao}), (b:Campeao {nome: row.aliado})
+        MERGE (a)-[s:TEM_SINERGIA_COM]->(b)
+        SET s.motivo = row.motivo, s.origem = "curadoria"
+    """, rows=g["sinergias"])
+
+
 def rodar_inferencia(session):
     for stmt in ler_statements(config.DIR_CYPHER / "03_inferencia.cypher"):
         _run(session, stmt)
@@ -148,6 +149,8 @@ def carregar(g: dict, reset: bool = False, driver=None):
             carregar_campeoes(session, g)
             carregar_habilidades(session, g)
             carregar_vantagens(session, g)
+            # curadas antes da inferência, para a regra não sobrescrever
+            carregar_sinergias_curadas(session, g)
             rodar_inferencia(session)
     finally:
         if proprio:

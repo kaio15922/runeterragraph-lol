@@ -1,9 +1,3 @@
-"""Transformação: junta os JSONs da Data Dragon com a curadoria da Wiki.
-
-Produz um dicionário com as linhas prontas para a carga no Memgraph e
-valida tudo contra o vocabulário fixo antes de tocar no banco.
-"""
-
 import csv
 import html
 import json
@@ -18,8 +12,6 @@ from .vocabulario import (CLASSES_DDRAGON, MECANICAS, ROTAS, TECLA_EXIBICAO,
 class ErroCuradoria(ValueError):
     pass
 
-
-# ---------------------------------------------------------------- leitura CSV
 
 def _ler_csv(nome: str, dir_curated: Path = None):
     caminho = (dir_curated or config.DIR_CURATED) / nome
@@ -87,13 +79,10 @@ def ler_matchups_curados(ids_campeoes, dir_curated: Path = None):
     return linhas
 
 
-# ---------------------------------------------------------- leitura Data Dragon
-
 _TAG_HTML = re.compile(r"<[^>]+>")
 
 
 def limpar_texto(texto: str) -> str:
-    """Remove tags HTML da Data Dragon (<br>, <status>, ...) e espaços extras."""
     texto = re.sub(r"<br\s*/?>", " ", texto or "", flags=re.I)
     texto = html.unescape(_TAG_HTML.sub("", texto))
     return re.sub(r"\s+", " ", texto).strip()
@@ -109,7 +98,40 @@ def ler_campeao_ddragon(champ_id: str, dir_raw: Path) -> dict:
     return dados["data"][champ_id]
 
 
-# ---------------------------------------------------------------- montagem
+ATRIBUTOS_BASE = {
+    "vida_base": ("stats", "hp"),
+    "armadura_base": ("stats", "armor"),
+    "resistencia_magica_base": ("stats", "spellblock"),
+    "dano_ataque_base": ("stats", "attackdamage"),
+    "velocidade_ataque_base": ("stats", "attackspeed"),
+    "velocidade_movimento": ("stats", "movespeed"),
+    "alcance_ataque": ("stats", "attackrange"),
+    "dificuldade": ("info", "difficulty"),
+}
+
+
+def extrair_atributos(dd: dict) -> dict:
+    return {prop: dd.get(grupo, {}).get(chave) for prop, (grupo, chave) in ATRIBUTOS_BASE.items()}
+
+
+def ler_sinergias_curadas(ids_campeoes, dir_curated: Path = None):
+    linhas = _ler_csv("sinergias.csv", dir_curated)
+    erros, pares = [], set()
+    for i, l in enumerate(linhas, start=2):
+        for campo in ("campeao_id", "aliado_id"):
+            if l[campo] not in ids_campeoes:
+                erros.append(f"sinergias.csv:{i} {campo} '{l[campo]}' não está em campeoes.csv")
+        if l["campeao_id"] == l["aliado_id"]:
+            erros.append(f"sinergias.csv:{i} campeão com ele mesmo")
+        if (l["campeao_id"], l["aliado_id"]) in pares:
+            erros.append(f"sinergias.csv:{i} par duplicado")
+        pares.add((l["campeao_id"], l["aliado_id"]))
+        if not l["motivo"]:
+            erros.append(f"sinergias.csv:{i} motivo obrigatório")
+    if erros:
+        raise ErroCuradoria("\n".join(erros))
+    return linhas
+
 
 def montar_grafo(versao: str = config.DDRAGON_VERSION, lang: str = config.DDRAGON_LANG,
                  dir_raw: Path = None, dir_curated: Path = None) -> dict:
@@ -120,6 +142,7 @@ def montar_grafo(versao: str = config.DDRAGON_VERSION, lang: str = config.DDRAGO
     ids = {c["id"] for c in curados}
     hab_curadas = ler_habilidades_curadas(ids, dir_curated)
     matchups = ler_matchups_curados(ids, dir_curated)
+    sinergias = ler_sinergias_curadas(ids, dir_curated)
 
     campeoes, habilidades, aplica = [], [], []
     nome_por_id = {}
@@ -139,6 +162,7 @@ def montar_grafo(versao: str = config.DDRAGON_VERSION, lang: str = config.DDRAGO
             "titulo": dd["title"],
             "recurso": dd.get("partype") or "Nenhum",
             "patch": patch,
+            "atributos": extrair_atributos(dd),
             "rotas": cur["rotas"],
             "classes": classes,
             "tipos_dano": cur["tipo_dano"],
@@ -175,6 +199,12 @@ def montar_grafo(versao: str = config.DDRAGON_VERSION, lang: str = config.DDRAGO
         "motivo": m["motivo"],
     } for m in matchups]
 
+    sinergias_curadas = [{
+        "campeao": nome_por_id[s["campeao_id"]],
+        "aliado": nome_por_id[s["aliado_id"]],
+        "motivo": s["motivo"],
+    } for s in sinergias]
+
     return {
         "patch": patch,
         "rotas": ROTAS,
@@ -185,15 +215,12 @@ def montar_grafo(versao: str = config.DDRAGON_VERSION, lang: str = config.DDRAGO
         "habilidades": habilidades,
         "aplica": aplica,
         "vantagens": vantagens,
+        "sinergias": sinergias_curadas,
     }
 
 
+# Mesma regra de cypher/03_inferencia.cypher, usada para validar a carga
 def sinergias_esperadas(grafo: dict) -> set:
-    """Espelho em Python da regra de cypher/03_inferencia.cypher.
-
-    Usado pelos testes e pelo validate.py para conferir o resultado no banco.
-    Retorna o conjunto de pares (fonte, aliado) por nome.
-    """
     rotas = {c["nome"]: set(c["rotas"]) for c in grafo["campeoes"]}
     dono = {h["id"]: h["campeao_nome"] for h in grafo["habilidades"]}
     aplica_por_campeao = {}
@@ -208,7 +235,7 @@ def sinergias_esperadas(grafo: dict) -> set:
         for fonte, mecs in aplica_por_campeao.items():
             if fonte == aliado or exige not in mecs:
                 continue
-            # precisam poder ocupar rotas diferentes no mesmo time
             if any(r1 != r2 for r1 in rotas[fonte] for r2 in rotas[aliado]):
                 pares.add((fonte, aliado))
-    return pares
+    curadas = {(s["campeao"], s["aliado"]) for s in grafo.get("sinergias", [])}
+    return pares - curadas

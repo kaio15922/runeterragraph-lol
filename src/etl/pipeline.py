@@ -1,12 +1,3 @@
-"""Pipeline completo da Pessoa A: extrai -> transforma -> carrega -> valida.
-
-Uso (na raiz do repositório, com o Memgraph rodando):
-    python -m src.etl.pipeline --reset          # 1ª vez: substitui o mock pela base real
-    python -m src.etl.pipeline                  # recargas (idempotente)
-    python -m src.etl.pipeline --skip-extract   # usa só os JSONs já em data/raw
-    python -m src.etl.pipeline --dry-run        # só valida a curadoria, não toca no banco
-"""
-
 import argparse
 import sys
 
@@ -38,7 +29,8 @@ def main():
         print(f"Erro na curadoria:\n{erro}")
         sys.exit(1)
     print(f"  {len(g['campeoes'])} campeões, {len(g['habilidades'])} habilidades, "
-          f"{len(g['aplica'])} mecânicas aplicadas, {len(g['vantagens'])} matchups")
+          f"{len(g['aplica'])} mecânicas aplicadas, {len(g['vantagens'])} matchups, "
+          f"{len(g['sinergias'])} sinergias curadas")
     if args.dry_run:
         return
 

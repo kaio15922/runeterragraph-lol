@@ -47,6 +47,9 @@ quem clonar o repositório consegue carregar a base com `--skip-extract`, sem pr
 - `habilidades_mecanicas.csv` — uma linha por (habilidade, mecânica). `tecla` ∈ P/Q/W/E/R.
   `aplica` gera `(:Habilidade)-[:APLICA]->(:Mecanica)`; `exige` preenche `Habilidade.exige_mecanica`.
 - `matchups.csv` — gera `TEM_VANTAGEM_SOBRE {motivo}`.
+- `sinergias.csv` — sinergias curadas à mão (`TEM_SINERGIA_COM {motivo}`), para as
+  combinações que a regra não captura (ex.: controle de grupo do caçador que
+  prepara o dano em área do Meio). Têm prioridade sobre as inferidas.
 
 Qualquer texto fora do vocabulário (ex.: `Knockup` em vez de `Knock-up`) faz
 a ETL parar com a linha exata do erro, antes de chegar ao banco.
@@ -56,6 +59,9 @@ a ETL parar com a linha exata do erro, antes de chegar ao banco.
 - `Campeao.nome` vem da Data Dragon em pt_BR (`"Lee Sin"`, `"Nunu e Willump"`); `Campeao.id` é o id da Data Dragon (`"LeeSin"`).
 - `Habilidade.id` = `<idCampeao>_<tecla>` (`Yasuo_R`, `LeeSin_P`); `Habilidade.tecla` ∈ `Passiva, Q, W, E, R`.
 - `Campeao.patch` = `"14.24"`.
+- Atributos base da Data Dragon como propriedades extras de `Campeao`:
+  `vida_base`, `armadura_base`, `resistencia_magica_base`, `dano_ataque_base`,
+  `velocidade_ataque_base`, `velocidade_movimento`, `alcance_ataque`, `dificuldade` (0–10).
 - "Knock-up" cobre todo efeito que deixa o alvo no ar, seja arremesso para cima ou para trás. É o que habilita o Último Suspiro do Yasuo.
 - `TEM_SINERGIA_COM` e `TEM_VANTAGEM_SOBRE` ganharam a propriedade extra
   `origem` (`"inferencia"` / `"curadoria"`), que a ETL usa para recarregar
@@ -68,6 +74,7 @@ mecânica, cria `(fonte)-[:TEM_SINERGIA_COM {motivo}]->(aliado)`, desde que os
 dois possam jogar em rotas diferentes (dois campeões só de Meio não entram no
 mesmo time). Com a curadoria atual isso gera 9 sinergias com o Yasuo
 (Lee Sin, Jarvan IV, Sejuani, Nunu, Vi, Rammus, Zac, Xin Zhao, Gragas).
+Somando as 4 de `sinergias.csv`, o grafo fica com 13 sinergias.
 
 Diferenças em relação ao mock: Malphite aparece só no Meio, porque ele não joga na selva de verdade. O escudo do
 Yasuo está na passiva, e não na W. A Q dele usa o id `Yasuo_Q`, e não `Yasuo_Q3`.
