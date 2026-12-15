@@ -1,4 +1,4 @@
-# ETL — Engenharia de Conhecimento (Pessoa A)
+# ETL — Engenharia de Conhecimento
 
 Extrai os campeões da Riot Data Dragon (patch fixado), junta com a curadoria
 da LoL Wiki e carrega tudo no Memgraph de forma idempotente, seguindo o
@@ -54,7 +54,6 @@ quem clonar o repositório consegue carregar a base com `--skip-extract`, sem pr
 Qualquer texto fora do vocabulário (ex.: `Knockup` em vez de `Knock-up`) faz
 a ETL parar com a linha exata do erro, antes de chegar ao banco.
 
-## Convenções que a Pessoa B precisa saber
 
 - `Campeao.nome` vem da Data Dragon em pt_BR (`"Lee Sin"`, `"Nunu e Willump"`); `Campeao.id` é o id da Data Dragon (`"LeeSin"`).
 - `Habilidade.id` = `<idCampeao>_<tecla>` (`Yasuo_R`, `LeeSin_P`); `Habilidade.tecla` ∈ `Passiva, Q, W, E, R`.
